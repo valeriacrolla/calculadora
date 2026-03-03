@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Científica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e9 50%, #ffd1dc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: linear-gradient(145deg, #fce4ec, #f8bbd9);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 
+                0 20px 60px rgba(233, 30, 99, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .calculator.off {
+            opacity: 0.5;
+            filter: grayscale(0.3);
+        }
+
+        .calculator.off .display {
+            background: linear-gradient(145deg, #d0d0d0, #b0b0b0);
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calculator.off .result,
+        .calculator.off .expression {
+            color: #666;
+        }
+
+        .calculator.off .btn {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .display {
+            background: linear-gradient(145deg, #ffffff, #fff5f8);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 
+                inset 0 3px 12px rgba(233, 30, 99, 0.1),
+                0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .expression {
+            font-size: 14px;
+            color: #f48fb1;
+            min-height: 20px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+            opacity: 0.8;
+            text-align: right;
+        }
+
+        .result {
+            font-size: 38px;
+            font-weight: 600;
+            color: #d81b60;
+            text-align: right;
+            word-wrap: break-word;
+            min-height: 45px;
+            transition: all 0.3s ease;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 5px;
+        }
+
+        .power-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #ec407a, #d81b60);
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .power-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+        }
+
+        .power-btn:active {
+            transform: scale(0.95);
+        }
+
+        .power-btn.on {
+            background: linear-gradient(145deg, #66bb6a, #43a047);
+            box-shadow: 0 0 25px rgba(76, 175, 80, 0.6), 0 4px 15px rgba(76, 175, 80, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(76, 175, 80, 0.6), 0 4px 15px rgba(76, 175, 80, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 35px rgba(76, 175, 80, 0.8), 0 4px 20px rgba(76, 175, 80, 0.4);
+            }
+        }
+
+        .power-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef5350;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(239, 83, 80, 0.5);
+        }
+
+        .power-indicator.on {
+            background: #66bb6a;
+            box-shadow: 0 0 15px rgba(102, 187, 106, 0.8);
+        }
+
+        .power-status {
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            color: #ec407a;
+            font-weight: 500;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #f48fb1, #ec407a);
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(233, 30, 99, 0.2);
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3);
+        }
+
+        .mode-btn:active {
+            transform: translateY(0);
+        }
+
+        .mode-label {
+            font-size: 12px;
+            color: #ec407a;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .mode-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+
+        .scientific-panel {
+            display: none;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: linear-gradient(145deg, #fce4ec, #f8bbd9);
+            border-radius: 15px;
+        }
+
+        .scientific-panel.visible {
+            display: grid;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 18px 10px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 3px 10px rgba(233, 30, 99, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease;
+        }
+
+        .btn.pressed::before {
+            width: 200px;
+            height: 200px;
+            opacity: 0;
+        }
+
+        .btn.pressed {
+            box-shadow: 0 0 25px rgba(233, 30, 99, 0.6), 0 0 50px rgba(233, 30, 99, 0.3);
+            transform: scale(0.97);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.25);
+        }
+
+        .btn-number {
+            background: linear-gradient(145deg, #fff5f7, #fce4ec);
+            color: #ec407a;
+            border: 1px solid rgba(244, 143, 177, 0.3);
+        }
+
+        .btn-operator {
+            background: linear-gradient(145deg, #f8bbd9, #f48fb1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-function {
+            background: linear-gradient(145deg, #f06292, #ec407a);
+            color: white;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-clear {
+            background: linear-gradient(145deg, #ef5350, #e53935);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-equals {
+            background: linear-gradient(145deg, #ec407a, #d81b60);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            grid-row: span 2;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 450px) {
+            .calculator {
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            .btn {
+                padding: 15px 8px;
+                font-size: 14px;
+                border-radius: 12px;
+            }
+
+            .result {
+                font-size: 30px;
+            }
+
+            .main-panel {
+                gap: 10px;
+            }
+
+            .display {
+                padding: 20px;
+                border-radius: 15px;
+            }
+
+            .power-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator off" id="calculator">
+        <div class="display">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">OFF</div>
+        </div>
+
+        <div class="control-bar">
+            <div class="power-status">
+                <div class="power-indicator" id="powerIndicator"></div>
+                <span id="powerText">APAGADO</span>
+            </div>
+            <button class="power-btn" id="powerBtn" onclick="togglePower()">
+                <span id="powerIcon">⏻</span>
+            </button>
+        </div>
+
+        <div class="mode-indicator">
+            <span class="mode-label" id="modeLabel">MODO BÁSICO</span>
+            <button class="mode-btn" onclick="toggleMode()">MODE</button>
+        </div>
+
+        <!-- Scientific Functions Panel -->
+        <div class="scientific-panel" id="scientificPanel">
+            <button class="btn btn-function" onclick="calculateFunction('sin')">sin</button>
+            <button class="btn btn-function" onclick="calculateFunction('cos')">cos</button>
+            <button class="btn btn-function" onclick="calculateFunction('tan')">tan</button>
+            <button class="btn btn-function" onclick="calculateFunction('log')">log</button>
+            <button class="btn btn-function" onclick="calculateFunction('ln')">ln</button>
+            <button class="btn btn-function" onclick="calculateFunction('sqrt')">√</button>
+            <button class="btn btn-function" onclick="calculateFunction('square')">x²</button>
+            <button class="btn btn-function" onclick="calculateFunction('cube')">x³</button>
+            <button class="btn btn-function" onclick="calculateFunction('power')">xʸ</button>
+            <button class="btn btn-function" onclick="insertConstant('pi')">π</button>
+            <button class="btn btn-function" onclick="calculateFunction('factorial')">n!</button>
+            <button class="btn btn-function" onclick="calculateFunction('abs')">|x|</button>
+            <button class="btn btn-function" onclick="insertOperator('(')">(</button>
+            <button class="btn btn-function" onclick="insertOperator(')')">)</button>
+            <button class="btn btn-function" onclick="insertConstant('e')">e</button>
+        </div>
+
+        <!-- Main Panel: Numbers and Basic Operators -->
+        <div class="main-panel">
+            <!-- Row 1 -->
+            <button class="btn btn-clear" onclick="clearAll()">AC</button>
+            <button class="btn btn-clear" onclick="clearEntry()">CE</button>
+            <button class="btn btn-operator" onclick="insertOperator('%')">%</button>
+            <button class="btn btn-operator" onclick="insertOperator('/')">÷</button>
+
+            <!-- Row 2 -->
+            <button class="btn btn-number" onclick="insertNumber('7')">7</button>
+            <button class="btn btn-number" onclick="insertNumber('8')">8</button>
+            <button class="btn btn-number" onclick="insertNumber('9')">9</button>
+            <button class="btn btn-operator" onclick="insertOperator('*')">×</button>
+
+            <!-- Row 3 -->
+            <button class="btn btn-number" onclick="insertNumber('4')">4</button>
+            <button class="btn btn-number" onclick="insertNumber('5')">5</button>
+            <button class="btn btn-number" onclick="insertNumber('6')">6</button>
+            <button class="btn btn-operator" onclick="insertOperator('-')">−</button>
+
+            <!-- Row 4 -->
+            <button class="btn btn-number" onclick="insertNumber('1')">1</button>
+            <button class="btn btn-number" onclick="insertNumber('2')">2</button>
+            <button class="btn btn-number" onclick="insertNumber('3')">3</button>
+            <button class="btn btn-operator" onclick="insertOperator('+')">+</button>
+
+            <!-- Row 5 -->
+            <button class="btn btn-number btn-zero" onclick="insertNumber('0')">0</button>
+            <button class="btn btn-number" onclick="insertDecimal()">.</button>
+            <button class="btn btn-equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let isPoweredOn = false;
+        let isScientificMode = false;
+        let currentExpression = '';
+        let currentResult = '0';
+        let lastResult = null;
+        let isNewCalculation = true;
+
+        const calculator = document.getElementById('calculator');
+        const powerBtn = document.getElementById('powerBtn');
+        const powerIcon = document.getElementById('powerIcon');
+        const powerIndicator = document.getElementById('powerIndicator');
+        const powerText = document.getElementById('powerText');
+        const expressionDisplay = document.getElementById('expression');
+        const resultDisplay = document.getElementById('result');
+        const modeLabel = document.getElementById('modeLabel');
+        const scientificPanel = document.getElementById('scientificPanel');
+
+        function updateDisplay() {
+            expressionDisplay.textContent = currentExpression;
+            resultDisplay.textContent = currentResult;
+        }
+
+        function updatePowerStatus() {
+            if (isPoweredOn) {
+                calculator.classList.remove('off');
+                powerBtn.classList.add('on');
+                powerIndicator.classList.add('on');
+                powerText.textContent = 'ENCENDIDO';
+                powerText.style.color = '#66bb6a';
+            } else {
+                calculator.classList.add('off');
+                powerBtn.classList.remove('on');
+                powerIndicator.classList.remove('on');
+                powerText.textContent = 'APAGADO';
+                powerText.style.color = '#ef5350';
+                currentResult = 'OFF';
+                currentExpression = '';
+                updateDisplay();
+            }
+        }
+
+        function togglePower() {
+            isPoweredOn = !isPoweredOn;
+            updatePowerStatus();
+            
+            if (isPoweredOn) {
+                currentResult = '0';
+                currentExpression = '';
+                lastResult = null;
+                isNewCalculation = true;
+                updateDisplay();
+            }
+        }
+
+        function toggleMode() {
+            if (!isPoweredOn) return;
+            
+            isScientificMode = !isScientificMode;
+            
+            if (isScientificMode) {
+                modeLabel.textContent = 'MODO CIENTÍFICO';
+                scientificPanel.classList.add('visible');
+            } else {
+                modeLabel.textContent = 'MODO BÁSICO';
+                scientificPanel.classList.remove('visible');
+            }
+        }
+
+        function addButtonEffect(btn) {
+            if (!isPoweredOn) return;
+            
+            btn.classList.add('pressed');
+            setTimeout(() => {
+                btn.classList.remove('pressed');
+            }, 300);
+        }
+
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                addButtonEffect(this);
+            });
+        });
+
+        function insertNumber(num) {
+            if (!isPoweredOn) return;
+            
+            if (isNewCalculation) {
+                currentExpression = '';
+                currentResult = '0';
+                isNewCalculation = false;
+            }
+            
+            if (currentResult === '0' && num !== '0') {
+                currentResult = num;
+            } else if (currentResult === '0' && num === '0') {
+                // Keep as 0
+            } else {
+                currentResult += num;
+            }
+            
+            currentExpression += num;
+            updateDisplay();
+        }
+
+        function insertDecimal() {
+            if (!isPoweredOn) return;
+            
+            if (isNewCalculation) {
+                currentExpression = '';
+                currentResult = '0';
+                isNewCalculation = false;
+            }
+            
+            if (!currentResult.includes('.')) {
+                currentResult += '.';
+                currentExpression += '.';
+            }
+            
+            updateDisplay();
+        }
+
+        function insertOperator(op) {
+            if (!isPoweredOn) return;
+            
+            if (isNewCalculation && lastResult !== null) {
+                currentExpression = lastResult;
+                currentResult = lastResult;
+                isNewCalculation = false;
+            }
+            
+            const operators = ['+', '-', '*', '/', '(', ')', '%'];
+            const lastChar = currentExpression.slice(-1);
+            
+            if (operators.includes(lastChar) && operators.includes(op)) {
+                currentExpression = currentExpression.slice(0, -1) + op;
+            } else {
+                currentExpression += op;
+            }
+            
+            currentResult = '0';
+            updateDisplay();
+        }
+
+        function insertConstant(constant) {
+            if (!isPoweredOn) return;
+            
+            if (isNewCalculation) {
+                currentExpression = '';
+                currentResult = '0';
+                isNewCalculation = false;
+            }
+            
+            if (constant === 'pi') {
+                currentExpression += 'π';
+                currentResult = Math.PI.toString();
+            } else if (constant === 'e') {
+                currentExpression += 'e';
+                currentResult = Math.E.toString();
+            }
+            
+            updateDisplay();
+        }
+
+        function calculateFunction(func) {
+            if (!isPoweredOn) return;
+            
+            let value = parseFloat(currentResult);
+            
+            if (isNaN(value)) {
+                value = 0;
+            }
+            
+            let result;
+            let symbol;
+            
+            switch(func) {
+                case 'sin':
+                    result = Math.sin(value * Math.PI / 180);
+                    symbol = 'sin';
+                    break;
+                case 'cos':
+                    result = Math.cos(value * Math.PI / 180);
+                    symbol = 'cos';
+                    break;
+                case 'tan':
+                    result = Math.tan(value * Math.PI / 180);
+                    symbol = 'tan';
+                    break;
+                case 'log':
+                    result = Math.log10(value);
+                    symbol = 'log';
+                    break;
+                case 'ln':
+                    result = Math.log(value);
+                    symbol = 'ln';
+                    break;
+                case 'sqrt':
+                    result = Math.sqrt(value);
+                    symbol = '√';
+                    break;
+                case 'square':
+                    result = Math.pow(value, 2);
+                    symbol = '²';
+                    break;
+                case 'cube':
+                    result = Math.pow(value, 3);
+                    symbol = '³';
+                    break;
+                case 'power':
+                    currentExpression += '^';
+                    currentResult = '0';
+                    updateDisplay();
+                    return;
+                case 'factorial':
+                    result = factorial(value);
+                    symbol = '!';
+                    break;
+                case 'abs':
+                    result = Math.abs(value);
+                    symbol = '|x|';
+                    break;
+                default:
+                    result = value;
+            }
+            
+            if (symbol !== 'power') {
+                currentExpression = `${symbol}(${currentResult})`;
+            }
+            
+            currentResult = formatResult(result);
+            lastResult = currentResult;
+            isNewCalculation = true;
+            updateDisplay();
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity;
+            
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function formatResult(num) {
+            if (isNaN(num)) return 'Error';
+            if (!isFinite(num)) return 'Infinito';
+            
+            if (Math.abs(num) < 0.000001 && num !== 0) {
+                return num.toExponential(6);
+            }
+            
+            if (Math.abs(num) > 999999999999) {
+                return num.toExponential(6);
+            }
+            
+            const rounded = Math.round(num * 1000000000000) / 1000000000000;
+            return rounded.toString();
+        }
+
+        function clearAll() {
+            if (!isPoweredOn) return;
+            
+            currentExpression = '';
+            currentResult = '0';
+            lastResult = null;
+            isNewCalculation = true;
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            if (!isPoweredOn) return;
+            
+            if (currentExpression.length > 0) {
+                currentExpression = currentExpression.slice(0, -1);
+            }
+            
+            if (currentExpression.length === 0) {
+                currentResult = '0';
+            } else {
+                const match = currentExpression.match(/(\d+\.?\d*)$/);
+                currentResult = match ? match[0] : '0';
+            }
+            
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!isPoweredOn) return;
+            
+            try {
+                let evalExpression = currentExpression
+                    .replace(/π/g, Math.PI)
+                    .replace(/e/g, Math.E)
+                    .replace(/\^/g, '**')
+                    .replace(/%/g, '/100');
+                
+                if (!/^[0-9+\-*/().\sπe^%]+$/.test(evalExpression)) {
+                    throw new Error('Expresión inválida');
+                }
+                
+                const openParens = (evalExpression.match(/\(/g) || []).length;
+                const closeParens = (evalExpression.match(/\)/g) || []).length;
+                if (openParens !== closeParens) {
+                    throw new Error('Paréntesis desbalanceados');
+                }
+                
+                const result = eval(evalExpression);
+                currentResult = formatResult(result);
+                lastResult = currentResult;
+                currentExpression = '';
+                isNewCalculation = true;
+                updateDisplay();
+            } catch (error) {
+                currentResult = 'Error';
+                lastResult = null;
+                isNewCalculation = true;
+                updateDisplay();
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (!isPoweredOn) {
+                if (event.key.toLowerCase() === 'p' || event.key === 'Enter') {
+                    togglePower();
+                }
+                return;
+            }
+            
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                insertNumber(key);
+            } else if (key === '.') {
+                insertDecimal();
+            } else if (key === '+' || key === '-' || key === '*' || key === '/' || key === '(' || key === ')' || key === '%') {
+                insertOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Backspace') {
+                clearEntry();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key.toLowerCase() === 'p') {
+                togglePower();
+            } else if (key.toLowerCase() === 'm') {
+                toggleMode();
+            }
+        });
+
+        updatePowerStatus();
+    </script>
+</body>
+</html>
+
